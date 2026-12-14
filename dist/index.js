@@ -49801,6 +49801,7 @@ var Option;
     Option["CloseIssueReason"] = "close-issue-reason";
     Option["ExemptIssueTypes"] = "exempt-issue-types";
     Option["OnlyIssueTypes"] = "only-issue-types";
+    Option["SkipStaleLabel"] = "skip-stale-label";
 })(Option || (Option = {}));
 
 ;// CONCATENATED MODULE: ./lib/functions/dates/get-humanized-date.js
@@ -52070,6 +52071,15 @@ class IssuesProcessor {
         }
         issueLogger.info(`Days before $$type stale: ${LoggerService.cyan(daysBeforeStale)}`);
         const shouldMarkAsStale = shouldMarkWhenStale(daysBeforeStale);
+        if (this.options.skipStaleLabel && shouldMarkAsStale) {
+            const daysBeforeClose = issue.isPullRequest
+                ? this._getDaysBeforePrClose()
+                : this._getDaysBeforeIssueClose();
+            // Without the label a later run can't tell that it is already stale
+            if (daysBeforeClose !== 0) {
+                throw new Error('The option "skip-stale-label" requires the days before close to be 0');
+            }
+        }
         // Try to remove the close label when not close/locked issue or PR
         await this._removeCloseLabel(issue, closeLabel);
         if (this.options.startDate) {
@@ -52421,6 +52431,10 @@ class IssuesProcessor {
             catch (error) {
                 issueLogger.error(`Error when creating a comment: ${error.message}`);
             }
+        }
+        if (this.options.skipStaleLabel) {
+            this.statistics?.incrementStaleItemsCount(issue);
+            return;
         }
         try {
             this._consumeIssueOperation(issue);
@@ -107010,7 +107024,8 @@ function _getAndValidateArgs() {
         closeIssueReason: getInput('close-issue-reason'),
         includeOnlyAssigned: getInput('include-only-assigned') === 'true',
         onlyIssueTypes: getInput('only-issue-types'),
-        exemptIssueTypes: getInput('exempt-issue-types')
+        exemptIssueTypes: getInput('exempt-issue-types'),
+        skipStaleLabel: getInput('skip-stale-label') === 'true'
     };
     for (const numberInput of ['days-before-stale']) {
         if (isNaN(parseFloat(getInput(numberInput)))) {

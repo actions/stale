@@ -144,6 +144,10 @@ inputs:
     description: 'Delete the git branch after closing a stale pull request.'
     default: 'false'
     required: false
+  skip-stale-label:
+    description: 'Do not add the stale label when marking. Requires days-before-close to be 0, the item is closed in the same run.'
+    default: 'false'
+    required: false
   start-date:
     description: 'The date used to skip the stale action on issue/pull request created before it (ISO 8601 or RFC 2822).'
     default: ''

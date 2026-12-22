@@ -339,6 +339,19 @@ export class IssuesProcessor {
 
     const shouldMarkAsStale: boolean = shouldMarkWhenStale(daysBeforeStale);
 
+    if (this.options.skipStaleLabel && shouldMarkAsStale) {
+      const daysBeforeClose: number = issue.isPullRequest
+        ? this._getDaysBeforePrClose()
+        : this._getDaysBeforeIssueClose();
+
+      // Without the label a later run can't tell that it is already stale
+      if (daysBeforeClose !== 0) {
+        throw new Error(
+          'The option "skip-stale-label" requires the days before close to be 0'
+        );
+      }
+    }
+
     // Try to remove the close label when not close/locked issue or PR
     await this._removeCloseLabel(issue, closeLabel);
 
@@ -972,6 +985,11 @@ export class IssuesProcessor {
       } catch (error) {
         issueLogger.error(`Error when creating a comment: ${error.message}`);
       }
+    }
+
+    if (this.options.skipStaleLabel) {
+      this.statistics?.incrementStaleItemsCount(issue);
+      return;
     }
 
     try {

@@ -91,6 +91,7 @@ Every argument is optional.
 | [ascending](#ascending)                                             | Order to get issues/PRs                                                     | `false`               |
 | [start-date](#start-date)                                           | Skip stale action for issues/PRs created before it                          |                       |
 | [delete-branch](#delete-branch)                                     | Delete branch after closing a stale PR                                      | `false`               |
+| [skip-stale-label](#skip-stale-label)                               | Close issues/PRs without adding the stale label                             | `false`               |
 | [exempt-milestones](#exempt-milestones)                             | Milestones on issues/PRs exempted from stale                                |                       |
 | [exempt-issue-milestones](#exempt-issue-milestones)                 | Override [exempt-milestones](#exempt-milestones) for issues only            |                       |
 | [exempt-pr-milestones](#exempt-pr-milestones)                       | Override [exempt-milestones](#exempt-milestones) for PRs only               |                       |
@@ -437,6 +438,14 @@ If set to `true`, the stale workflow will automatically delete the GitHub branch
 
 Default value: `false`  
 Required Permission: `pull-requests: write` and `contents: write`
+
+#### skip-stale-label
+
+If set to `true`, the stale workflow will not add the stale label when it marks an issue or a pull request as stale.  
+Without the label a later run cannot tell that the item is stale, so the item is closed in the same run and [days-before-close](#days-before-close) (or its issue/PR override) must be `0`. Any other value fails the run for a type that can be marked stale.  
+The stale comment is still posted when [stale-issue-message](#stale-issue-message) or [stale-pr-message](#stale-pr-message) is set.
+
+Default value: `false`
 
 #### exempt-milestones
 

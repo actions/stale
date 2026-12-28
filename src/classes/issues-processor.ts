@@ -403,6 +403,20 @@ export class IssuesProcessor {
       return; // Don't process exempt issues
     }
 
+    if (
+      this.options.exemptUnlabeledIssues &&
+      !issue.isPullRequest &&
+      issue.labels.length === 0
+    ) {
+      issueLogger.info(
+        `Skipping this $$type because it has no labels and ${issueLogger.createOptionLink(
+          Option.ExemptUnlabeledIssues
+        )} is enabled`
+      );
+      IssuesProcessor._endIssueProcessing(issue);
+      return;
+    }
+
     const anyOfLabels: string[] = wordsToList(this._getAnyOfLabels(issue));
 
     if (anyOfLabels.length > 0) {

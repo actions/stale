@@ -13,6 +13,7 @@ export enum Option {
   StaleIssueLabel = 'stale-issue-label',
   CloseIssueLabel = 'close-issue-label',
   ExemptIssueLabels = 'exempt-issue-labels',
+  ExemptUnlabeledIssues = 'exempt-unlabeled-issues',
   StalePrLabel = 'stale-pr-label',
   ClosePrLabel = 'close-pr-label',
   ExemptPrLabels = 'exempt-pr-labels',

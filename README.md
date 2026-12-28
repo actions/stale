@@ -120,6 +120,10 @@ Every argument is optional.
 | staled-issues-prs | List of all staled issues and pull requests |
 | closed-issues-prs | List of all closed issues and pull requests |
 
+### Job summary
+
+The workflow run summary lists issues and pull requests marked stale or closed, plus items affected by label, comment, and branch changes. It reports operations after GitHub accepts them. With [debug-only](#debug-only) enabled, the summary labels the planned operations as a dry run. Each section links to up to 100 items. The step log shows the full details.
+
 ### Detailed options
 
 #### repo-token

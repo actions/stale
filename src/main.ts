@@ -4,15 +4,17 @@ import {isValidDate} from './functions/dates/is-valid-date.js';
 import {IIssuesProcessorOptions} from './interfaces/issues-processor-options.js';
 import {Issue} from './classes/issue.js';
 import {getStateInstance} from './services/state.service.js';
+import {writeJobSummary} from './functions/write-job-summary.js';
 
 async function _run(): Promise<void> {
+  let issueProcessor: IssuesProcessor | undefined;
   try {
     const args = _getAndValidateArgs();
 
     const state = getStateInstance(args);
     await state.restore();
 
-    const issueProcessor: IssuesProcessor = new IssuesProcessor(args, state);
+    issueProcessor = new IssuesProcessor(args, state);
 
     const rateLimitAtStart = await issueProcessor.getRateLimit();
     if (rateLimitAtStart) {
@@ -51,6 +53,10 @@ async function _run(): Promise<void> {
   } catch (error) {
     core.error(error);
     core.setFailed(error.message);
+  } finally {
+    if (issueProcessor) {
+      await writeJobSummary(issueProcessor);
+    }
   }
 }
 

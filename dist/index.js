@@ -50223,6 +50223,7 @@ var Option;
     Option["StaleIssueLabel"] = "stale-issue-label";
     Option["CloseIssueLabel"] = "close-issue-label";
     Option["ExemptIssueLabels"] = "exempt-issue-labels";
+    Option["ExemptUnlabeledIssues"] = "exempt-unlabeled-issues";
     Option["StalePrLabel"] = "stale-pr-label";
     Option["ClosePrLabel"] = "close-pr-label";
     Option["ExemptPrLabels"] = "exempt-pr-labels";
@@ -52564,6 +52565,13 @@ class IssuesProcessor {
             issueLogger.info(`Skipping this $$type because it contains an exempt label, see ${issueLogger.createOptionLink(issue.isPullRequest ? Option.ExemptPrLabels : Option.ExemptIssueLabels)} for more details`);
             IssuesProcessor._endIssueProcessing(issue);
             return; // Don't process exempt issues
+        }
+        if (this.options.exemptUnlabeledIssues &&
+            !issue.isPullRequest &&
+            issue.labels.length === 0) {
+            issueLogger.info(`Skipping this $$type because it has no labels and ${issueLogger.createOptionLink(Option.ExemptUnlabeledIssues)} is enabled`);
+            IssuesProcessor._endIssueProcessing(issue);
+            return;
         }
         const anyOfLabels = wordsToList(this._getAnyOfLabels(issue));
         if (anyOfLabels.length > 0) {
@@ -107428,6 +107436,7 @@ function _getAndValidateArgs() {
         staleIssueLabel: getInput('stale-issue-label', { required: true }),
         closeIssueLabel: getInput('close-issue-label'),
         exemptIssueLabels: getInput('exempt-issue-labels'),
+        exemptUnlabeledIssues: getInput('exempt-unlabeled-issues') === 'true',
         stalePrLabel: getInput('stale-pr-label', { required: true }),
         closePrLabel: getInput('close-pr-label'),
         exemptPrLabels: getInput('exempt-pr-labels'),

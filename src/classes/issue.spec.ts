@@ -28,6 +28,7 @@ describe('Issue', (): void => {
       debugOnly: false,
       deleteBranch: false,
       exemptIssueLabels: '',
+      exemptUnlabeledIssues: false,
       exemptPrLabels: '',
       onlyLabels: '',
       onlyIssueLabels: '',

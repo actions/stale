@@ -73,6 +73,7 @@ Every argument is optional.
 | [stale-pr-label](#stale-pr-label)                                   | Label to apply on staled PRs                                                | `Stale`               |
 | [close-pr-label](#close-pr-label)                                   | Label to apply on closed PRs                                                |                       |
 | [exempt-issue-labels](#exempt-issue-labels)                         | Labels on issues exempted from stale                                        |                       |
+| [exempt-unlabeled-issues](#exempt-unlabeled-issues)                 | Skip issues that have no labels                                             | false                 |
 | [exempt-pr-labels](#exempt-pr-labels)                               | Labels on PRs exempted from stale                                           |                       |
 | [only-labels](#only-labels)                                         | Only issues/PRs with ALL these labels are checked                           |                       |
 | [only-issue-labels](#only-issue-labels)                             | Override [only-labels](#only-labels) for issues only                        |                       |
@@ -281,6 +282,15 @@ Comma separated list of labels that can be assigned to issues to exclude them fr
 If unset (or an empty string), this option will not alter the stale workflow.
 
 Default value: unset
+
+#### exempt-unlabeled-issues
+
+Set to `true` to skip open issues that have no labels. This can keep issues out
+of the stale workflow until someone triages them and adds a label. Issues
+with labels still follow the other filters, including `exempt-issue-labels`.
+The option applies only to issues.
+
+Default value: `false`
 
 #### exempt-pr-labels
 

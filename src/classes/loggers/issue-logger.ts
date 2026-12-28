@@ -23,6 +23,10 @@ export class IssueLogger extends Logger {
     this._issue = issue;
   }
 
+  debug(...message: string[]): void {
+    super.debug(this._format(...message));
+  }
+
   warning(...message: string[]): void {
     super.warning(this._format(...message));
   }

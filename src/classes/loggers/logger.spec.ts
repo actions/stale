@@ -2,6 +2,8 @@ import {jest, beforeEach, describe, expect, it} from '@jest/globals';
 import type {Logger as LoggerType} from './logger.js';
 
 jest.unstable_mockModule('@actions/core', () => ({
+  debug: jest.fn(),
+  isDebug: jest.fn(),
   warning: jest.fn(),
   info: jest.fn(),
   error: jest.fn()
@@ -15,6 +17,18 @@ describe('Logger', (): void => {
 
   beforeEach((): void => {
     logger = new Logger();
+  });
+
+  it('does not emit debug messages unless runner debugging is enabled', () => {
+    jest.mocked(core.isDebug).mockReturnValue(false);
+    logger.debug('configuration', 'details');
+    expect(core.debug).not.toHaveBeenCalled();
+    expect(core.info).not.toHaveBeenCalled();
+
+    jest.mocked(core.isDebug).mockReturnValue(true);
+    logger.debug('configuration', 'details');
+    expect(core.debug).toHaveBeenCalledWith('configuration details');
+    expect(core.info).not.toHaveBeenCalled();
   });
 
   describe('warning()', (): void => {

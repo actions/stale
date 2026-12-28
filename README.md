@@ -808,6 +808,7 @@ jobs:
 ### Debugging
 
 **Logs:**  
+Routine checks for disabled or unset options are shown only in the debug output.
 To see the debug output from this action, you must set the secret `ACTIONS_STEP_DEBUG` to `true` in your repository.  
 There are many logs, so this can be very helpful!
 

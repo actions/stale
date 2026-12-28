@@ -88,7 +88,7 @@ export class Milestones {
 
   private _getExemptIssueMilestones(): string[] {
     if (this._options.exemptIssueMilestones === '') {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         LoggerService.white('├──'),
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptIssueMilestones
@@ -96,7 +96,7 @@ export class Milestones {
       );
 
       if (this._options.exemptMilestones === '') {
-        this._issueLogger.info(
+        this._issueLogger.debug(
           LoggerService.white('├──'),
           `The option ${this._issueLogger.createOptionLink(
             Option.ExemptMilestones
@@ -140,7 +140,7 @@ export class Milestones {
 
   private _getExemptPullRequestMilestones(): string[] {
     if (this._options.exemptPrMilestones === '') {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         LoggerService.white('├──'),
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptPrMilestones
@@ -148,7 +148,7 @@ export class Milestones {
       );
 
       if (this._options.exemptMilestones === '') {
-        this._issueLogger.info(
+        this._issueLogger.debug(
           LoggerService.white('├──'),
           `The option ${this._issueLogger.createOptionLink(
             Option.ExemptMilestones
@@ -234,7 +234,7 @@ export class Milestones {
 
       return true;
     } else if (this._options.exemptAllIssueMilestones === false) {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptAllIssueMilestones
         )} is disabled. Only some specific milestones on this $$type will skip the stale process`
@@ -258,7 +258,7 @@ export class Milestones {
 
       return true;
     } else if (this._options.exemptAllPrMilestones === false) {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptAllPrMilestones
         )} is disabled. Only some specific milestones on this $$type will skip the stale process`
@@ -280,7 +280,7 @@ export class Milestones {
         )} is enabled. Any milestone on this $$type will skip the stale process`
       );
     } else {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptAllMilestones
         )} is disabled. Only some specific milestones on this $$type will skip the stale process`

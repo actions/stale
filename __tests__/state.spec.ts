@@ -8,6 +8,7 @@ import type {IState} from '../src/interfaces/state/state.js';
 
 jest.unstable_mockModule('@actions/core', () => ({
   debug: jest.fn(),
+  isDebug: () => false,
   info: jest.fn(),
   warning: jest.fn(),
   error: jest.fn(),
@@ -217,8 +218,8 @@ describe('state', (): void => {
 
     await processor.processIssues(1);
     // make sure all issues are proceeded
-    expect(jest.mocked(core.info).mock.calls[71][0]).toContain(
-      'No more issues found to process. Exiting...'
+    expect(core.info).toHaveBeenCalledWith(
+      expect.stringContaining('No more issues found to process. Exiting...')
     );
 
     expect(resetSpy).toHaveBeenCalledTimes(1);

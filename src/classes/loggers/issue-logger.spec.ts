@@ -3,6 +3,8 @@ import type {Issue as IssueType} from '../issue.js';
 import type {IssueLogger as IssueLoggerType} from './issue-logger.js';
 
 jest.unstable_mockModule('@actions/core', () => ({
+  debug: jest.fn(),
+  isDebug: jest.fn(),
   warning: jest.fn(),
   info: jest.fn(),
   error: jest.fn()
@@ -20,6 +22,21 @@ describe('IssueLogger', (): void => {
   let issue: IssueType;
   let issueLogger: IssueLoggerType;
   let message: string;
+
+  it('includes the issue number and type in debug output', () => {
+    jest.mocked(core.isDebug).mockReturnValue(true);
+    const pullRequest = new Issue(
+      DefaultProcessorOptions,
+      generateIIssue({number: 8, pull_request: {}})
+    );
+
+    new IssueLogger(pullRequest).debug('Filtering this $$type');
+
+    expect(core.debug).toHaveBeenCalledWith(
+      expect.stringMatching(/\[#8\].*Filtering this pull request/)
+    );
+    expect(core.info).not.toHaveBeenCalled();
+  });
 
   describe('warning()', (): void => {
     beforeEach((): void => {

@@ -89,7 +89,7 @@ export class Assignees {
 
   private _getExemptIssueAssignees(): string[] {
     if (this._options.exemptIssueAssignees === '') {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         LoggerService.white('├──'),
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptIssueAssignees
@@ -97,7 +97,7 @@ export class Assignees {
       );
 
       if (this._options.exemptAssignees === '') {
-        this._issueLogger.info(
+        this._issueLogger.debug(
           LoggerService.white('├──'),
           `The option ${this._issueLogger.createOptionLink(
             Option.ExemptAssignees
@@ -141,7 +141,7 @@ export class Assignees {
 
   private _getExemptPullRequestAssignees(): string[] {
     if (this._options.exemptPrAssignees === '') {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         LoggerService.white('├──'),
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptPrAssignees
@@ -149,7 +149,7 @@ export class Assignees {
       );
 
       if (this._options.exemptAssignees === '') {
-        this._issueLogger.info(
+        this._issueLogger.debug(
           LoggerService.white('├──'),
           `The option ${this._issueLogger.createOptionLink(
             Option.ExemptAssignees
@@ -227,7 +227,7 @@ export class Assignees {
 
       return true;
     } else if (this._options.exemptAllIssueAssignees === false) {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptAllIssueAssignees
         )} is disabled. Only some specific assignees on this $$type will skip the stale process`
@@ -251,7 +251,7 @@ export class Assignees {
 
       return true;
     } else if (this._options.exemptAllPrAssignees === false) {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptAllPrAssignees
         )} is disabled. Only some specific assignees on this $$type will skip the stale process`
@@ -273,7 +273,7 @@ export class Assignees {
         )} is enabled. Any assignee on this $$type will skip the stale process`
       );
     } else {
-      this._issueLogger.info(
+      this._issueLogger.debug(
         `The option ${this._issueLogger.createOptionLink(
           Option.ExemptAllAssignees
         )} is disabled. Only some specific assignees on this $$type will skip the stale process`

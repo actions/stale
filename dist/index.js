@@ -51318,6 +51318,11 @@ class LoggerService {
 
 
 class Logger {
+    debug(...message) {
+        if (isDebug()) {
+            core_debug(message.join(' '));
+        }
+    }
     warning(...message) {
         warning(LoggerService.whiteBright(message.join(' ')));
     }
@@ -51359,6 +51364,9 @@ class IssueLogger extends Logger {
     constructor(issue) {
         super();
         this._issue = issue;
+    }
+    debug(...message) {
+        super.debug(this._format(...message));
     }
     warning(...message) {
         super.warning(this._format(...message));
@@ -51454,9 +51462,9 @@ class Assignees {
     }
     _getExemptIssueAssignees() {
         if (this._options.exemptIssueAssignees === '') {
-            this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptIssueAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
+            this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptIssueAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
             if (this._options.exemptAssignees === '') {
-                this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
+                this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
                 return [];
             }
             const exemptAssignees = wordsToList(this._options.exemptAssignees);
@@ -51469,9 +51477,9 @@ class Assignees {
     }
     _getExemptPullRequestAssignees() {
         if (this._options.exemptPrAssignees === '') {
-            this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptPrAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
+            this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptPrAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
             if (this._options.exemptAssignees === '') {
-                this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
+                this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptAssignees)} is disabled. No specific assignee can skip the stale process for this $$type`);
                 return [];
             }
             const exemptAssignees = wordsToList(this._options.exemptAssignees);
@@ -51503,7 +51511,7 @@ class Assignees {
             return true;
         }
         else if (this._options.exemptAllIssueAssignees === false) {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllIssueAssignees)} is disabled. Only some specific assignees on this $$type will skip the stale process`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllIssueAssignees)} is disabled. Only some specific assignees on this $$type will skip the stale process`);
             return false;
         }
         this._logExemptAllAssigneesOption();
@@ -51515,7 +51523,7 @@ class Assignees {
             return true;
         }
         else if (this._options.exemptAllPrAssignees === false) {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllPrAssignees)} is disabled. Only some specific assignees on this $$type will skip the stale process`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllPrAssignees)} is disabled. Only some specific assignees on this $$type will skip the stale process`);
             return false;
         }
         this._logExemptAllAssigneesOption();
@@ -51526,7 +51534,7 @@ class Assignees {
             this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllAssignees)} is enabled. Any assignee on this $$type will skip the stale process`);
         }
         else {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllAssignees)} is disabled. Only some specific assignees on this $$type will skip the stale process`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllAssignees)} is disabled. Only some specific assignees on this $$type will skip the stale process`);
         }
     }
     _logSkip() {
@@ -51560,7 +51568,7 @@ class IgnoreUpdates {
             return true;
         }
         else if (this._options.ignorePrUpdates === false) {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.IgnorePrUpdates)} is disabled. The stale counter will take into account updates and comments on this $$type to avoid to stale when there is some update`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.IgnorePrUpdates)} is disabled. The stale counter will take into account updates and comments on this $$type to avoid to stale when there is some update`);
             return false;
         }
         this._logIgnoreUpdates();
@@ -51572,7 +51580,7 @@ class IgnoreUpdates {
             return true;
         }
         else if (this._options.ignoreIssueUpdates === false) {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.IgnoreIssueUpdates)} is disabled. The stale counter will take into account updates and comments on this $$type to avoid to stale when there is some update`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.IgnoreIssueUpdates)} is disabled. The stale counter will take into account updates and comments on this $$type to avoid to stale when there is some update`);
             return false;
         }
         this._logIgnoreUpdates();
@@ -51583,7 +51591,7 @@ class IgnoreUpdates {
             this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.IgnoreUpdates)} is enabled. The stale counter will ignore any updates or comments on this $$type and will use the creation date as a reference ignoring any kind of update`);
         }
         else {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.IgnoreUpdates)} is disabled. The stale counter will take into account updates and comments on this $$type to avoid to stale when there is some update`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.IgnoreUpdates)} is disabled. The stale counter will take into account updates and comments on this $$type to avoid to stale when there is some update`);
         }
     }
 }
@@ -51769,9 +51777,9 @@ class Milestones {
     }
     _getExemptIssueMilestones() {
         if (this._options.exemptIssueMilestones === '') {
-            this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptIssueMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
+            this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptIssueMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
             if (this._options.exemptMilestones === '') {
-                this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
+                this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
                 return [];
             }
             const exemptMilestones = wordsToList(this._options.exemptMilestones);
@@ -51784,9 +51792,9 @@ class Milestones {
     }
     _getExemptPullRequestMilestones() {
         if (this._options.exemptPrMilestones === '') {
-            this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptPrMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
+            this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptPrMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
             if (this._options.exemptMilestones === '') {
-                this._issueLogger.info(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
+                this._issueLogger.debug(LoggerService.white('├──'), `The option ${this._issueLogger.createOptionLink(Option.ExemptMilestones)} is disabled. No specific milestone can skip the stale process for this $$type`);
                 return [];
             }
             const exemptMilestones = wordsToList(this._options.exemptMilestones);
@@ -51823,7 +51831,7 @@ class Milestones {
             return true;
         }
         else if (this._options.exemptAllIssueMilestones === false) {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllIssueMilestones)} is disabled. Only some specific milestones on this $$type will skip the stale process`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllIssueMilestones)} is disabled. Only some specific milestones on this $$type will skip the stale process`);
             return false;
         }
         this._logExemptAllMilestonesOption();
@@ -51835,7 +51843,7 @@ class Milestones {
             return true;
         }
         else if (this._options.exemptAllPrMilestones === false) {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllPrMilestones)} is disabled. Only some specific milestones on this $$type will skip the stale process`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllPrMilestones)} is disabled. Only some specific milestones on this $$type will skip the stale process`);
             return false;
         }
         this._logExemptAllMilestonesOption();
@@ -51846,7 +51854,7 @@ class Milestones {
             this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllMilestones)} is enabled. Any milestone on this $$type will skip the stale process`);
         }
         else {
-            this._issueLogger.info(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllMilestones)} is disabled. Only some specific milestones on this $$type will skip the stale process`);
+            this._issueLogger.debug(`The option ${this._issueLogger.createOptionLink(Option.ExemptAllMilestones)} is disabled. Only some specific milestones on this $$type will skip the stale process`);
         }
     }
     _logSkip() {
@@ -52526,8 +52534,8 @@ class IssuesProcessor {
             }
         }
         else {
-            issueLogger.info(`The option ${issueLogger.createOptionLink(Option.OnlyLabels)} was not specified`);
-            issueLogger.info(LoggerService.white('└──'), `Continuing the process for this $$type`);
+            issueLogger.debug(`The option ${issueLogger.createOptionLink(Option.OnlyLabels)} was not specified`);
+            issueLogger.debug(LoggerService.white('└──'), `Continuing the process for this $$type`);
         }
         issueLogger.info(`Days before $$type stale: ${LoggerService.cyan(daysBeforeStale)}`);
         const shouldMarkAsStale = shouldMarkWhenStale(daysBeforeStale);
@@ -52582,8 +52590,8 @@ class IssuesProcessor {
             }
         }
         else {
-            issueLogger.info(`The option ${issueLogger.createOptionLink(Option.AnyOfLabels)} was not specified`);
-            issueLogger.info(LoggerService.white('└──'), `Continuing the process for this $$type`);
+            issueLogger.debug(`The option ${issueLogger.createOptionLink(Option.AnyOfLabels)} was not specified`);
+            issueLogger.debug(LoggerService.white('└──'), `Continuing the process for this $$type`);
         }
         const milestones = new Milestones(this.options, issue);
         if (milestones.shouldExemptMilestones()) {
@@ -53118,12 +53126,12 @@ class IssuesProcessor {
     }
     async _removeCloseLabel(issue, closeLabel) {
         const issueLogger = new IssueLogger(issue);
-        issueLogger.info(`The $$type is not closed nor locked. Trying to remove the close label...`);
         if (!closeLabel) {
-            issueLogger.info(LoggerService.white('├──'), `The ${issueLogger.createOptionLink(IssuesProcessor._getCloseLabelUsedOptionName(issue))} option was not set`);
-            issueLogger.info(LoggerService.white('└──'), `Skipping the removal of the close label`);
+            issueLogger.debug(LoggerService.white('├──'), `The ${issueLogger.createOptionLink(IssuesProcessor._getCloseLabelUsedOptionName(issue))} option was not set`);
+            issueLogger.debug(LoggerService.white('└──'), `Skipping the removal of the close label`);
             return Promise.resolve();
         }
+        issueLogger.info(`The $$type is not closed nor locked. Trying to remove the close label...`);
         if (isLabeled(issue, closeLabel)) {
             issueLogger.info(LoggerService.white('├──'), `The $$type has a close label "${LoggerService.cyan(closeLabel)}". Removing the close label...`);
             await this._removeLabel(issue, closeLabel, true);

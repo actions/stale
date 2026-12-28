@@ -322,12 +322,12 @@ export class IssuesProcessor {
         );
       }
     } else {
-      issueLogger.info(
+      issueLogger.debug(
         `The option ${issueLogger.createOptionLink(
           Option.OnlyLabels
         )} was not specified`
       );
-      issueLogger.info(
+      issueLogger.debug(
         LoggerService.white('└──'),
         `Continuing the process for this $$type`
       );
@@ -438,12 +438,12 @@ export class IssuesProcessor {
         );
       }
     } else {
-      issueLogger.info(
+      issueLogger.debug(
         `The option ${issueLogger.createOptionLink(
           Option.AnyOfLabels
         )} was not specified`
       );
-      issueLogger.info(
+      issueLogger.debug(
         LoggerService.white('└──'),
         `Continuing the process for this $$type`
       );
@@ -1311,24 +1311,24 @@ export class IssuesProcessor {
   ): Promise<void> {
     const issueLogger: IssueLogger = new IssueLogger(issue);
 
-    issueLogger.info(
-      `The $$type is not closed nor locked. Trying to remove the close label...`
-    );
-
     if (!closeLabel) {
-      issueLogger.info(
+      issueLogger.debug(
         LoggerService.white('├──'),
         `The ${issueLogger.createOptionLink(
           IssuesProcessor._getCloseLabelUsedOptionName(issue)
         )} option was not set`
       );
-      issueLogger.info(
+      issueLogger.debug(
         LoggerService.white('└──'),
         `Skipping the removal of the close label`
       );
 
       return Promise.resolve();
     }
+
+    issueLogger.info(
+      `The $$type is not closed nor locked. Trying to remove the close label...`
+    );
 
     if (isLabeled(issue, closeLabel)) {
       issueLogger.info(

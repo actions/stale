@@ -4,6 +4,12 @@ import {Option} from '../../enums/option.js';
 import {LoggerService} from '../../services/logger.service.js';
 
 export class Logger {
+  debug(...message: string[]): void {
+    if (core.isDebug()) {
+      core.debug(message.join(' '));
+    }
+  }
+
   warning(...message: string[]): void {
     core.warning(LoggerService.whiteBright(message.join(' ')));
   }

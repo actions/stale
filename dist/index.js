@@ -44340,7 +44340,7 @@ const _summary = new Summary();
  * @deprecated use `core.summary`
  */
 const markdownSummary = (/* unused pure expression or super */ null && (_summary));
-const summary = (/* unused pure expression or super */ null && (_summary));
+const summary = _summary;
 //# sourceMappingURL=summary.js.map
 ;// CONCATENATED MODULE: ./node_modules/@actions/core/lib/path-utils.js
 
@@ -52385,6 +52385,14 @@ class IssuesProcessor {
     removedLabelIssues = [];
     addedLabelIssues = [];
     addedCloseCommentIssues = [];
+    operationResults = {
+        markedStale: new Set(),
+        closed: new Set(),
+        addedLabels: new Set(),
+        removedLabels: new Set(),
+        addedComments: new Set(),
+        deletedBranches: new Set()
+    };
     statistics;
     _logger = new Logger();
     state;
@@ -52878,6 +52886,7 @@ class IssuesProcessor {
                         body: staleMessage
                     });
                 }
+                this.operationResults.addedComments.add(issue);
             }
             catch (error) {
                 issueLogger.error(`Error when creating a comment: ${error.message}`);
@@ -52895,6 +52904,7 @@ class IssuesProcessor {
                     labels: [staleLabel]
                 });
             }
+            this.operationResults.markedStale.add(issue);
         }
         catch (error) {
             issueLogger.error(`Error when adding a label: ${error.message}`);
@@ -52918,6 +52928,7 @@ class IssuesProcessor {
                         body: closeMessage
                     });
                 }
+                this.operationResults.addedComments.add(issue);
             }
             catch (error) {
                 issueLogger.error(`Error when creating a comment: ${error.message}`);
@@ -52935,6 +52946,7 @@ class IssuesProcessor {
                         labels: [closeLabel]
                     });
                 }
+                this.operationResults.addedLabels.add(issue);
             }
             catch (error) {
                 issueLogger.error(`Error when adding a label: ${error.message}`);
@@ -52952,6 +52964,7 @@ class IssuesProcessor {
                     state_reason: (this.options.closeIssueReason || undefined)
                 });
             }
+            this.operationResults.closed.add(issue);
         }
         catch (error) {
             issueLogger.error(`Error when updating this $$type: ${error.message}`);
@@ -52985,6 +52998,7 @@ class IssuesProcessor {
                         ref: `heads/${branch}`
                     });
                 }
+                this.operationResults.deletedBranches.add(issue);
             }
             catch (error) {
                 issueLogger.error(`Error when deleting the branch "${LoggerService.cyan(branch)}" from $$type: ${error.message}`);
@@ -53010,6 +53024,7 @@ class IssuesProcessor {
                     name: label
                 });
             }
+            this.operationResults.removedLabels.add(issue);
             issueLogger.info(`${isSubStep ? LoggerService.white('└── ') : ''}The label "${LoggerService.cyan(label)}" was removed`);
         }
         catch (error) {
@@ -53105,6 +53120,7 @@ class IssuesProcessor {
                     labels: labelsToAdd
                 });
             }
+            this.operationResults.addedLabels.add(issue);
         }
         catch (error) {
             this._logger.error(`Error when adding labels after updated from stale: ${error.message}`);
@@ -107381,17 +107397,65 @@ const getStateInstance = (options) => {
     return new State(storage, options);
 };
 
+;// CONCATENATED MODULE: ./lib/functions/write-job-summary.js
+
+
+const maxLinksPerSection = 100;
+async function writeJobSummary({ operationResults: results, options: { debugOnly } }) {
+    if (!process.env.GITHUB_STEP_SUMMARY) {
+        return;
+    }
+    const sections = [
+        ['Marked stale', results.markedStale],
+        ['Closed', results.closed],
+        ['Additional labels added', results.addedLabels],
+        ['Labels removed', results.removedLabels],
+        ['Comments added', results.addedComments],
+        ['Branches deleted', results.deletedBranches]
+    ];
+    const lines = ['## Stale action results', ''];
+    if (debugOnly) {
+        lines.push('**Dry run:** The actions below are planned. No changes were made.', '');
+    }
+    const recordedSections = sections.filter(([, issues]) => issues.size > 0);
+    if (recordedSections.length === 0) {
+        lines.push(debugOnly ? 'No changes were planned.' : 'No changes were made.', '');
+    }
+    try {
+        const { owner, repo } = github_context.repo;
+        const repoUrl = `${github_context.serverUrl}/${owner}/${repo}`;
+        for (const [heading, issues] of recordedSections) {
+            lines.push(`### ${heading} (${issues.size})`, '');
+            for (const issue of [...issues].slice(0, maxLinksPerSection)) {
+                const type = issue.isPullRequest ? 'PR' : 'Issue';
+                const path = issue.isPullRequest ? 'pull' : 'issues';
+                lines.push(`- [${type} #${issue.number}](${repoUrl}/${path}/${issue.number})`);
+            }
+            if (issues.size > maxLinksPerSection) {
+                lines.push('', `See the step log for the other ${issues.size - maxLinksPerSection} items.`);
+            }
+            lines.push('');
+        }
+        await summary.addRaw(lines.join('\n')).write();
+    }
+    catch {
+        warning('Could not write the Stale job summary.');
+    }
+}
+
 ;// CONCATENATED MODULE: ./lib/main.js
 
 
 
 
+
 async function _run() {
+    let issueProcessor;
     try {
         const args = _getAndValidateArgs();
         const state = getStateInstance(args);
         await state.restore();
-        const issueProcessor = new IssuesProcessor(args, state);
+        issueProcessor = new IssuesProcessor(args, state);
         const rateLimitAtStart = await issueProcessor.getRateLimit();
         if (rateLimitAtStart) {
             core_debug(`Github API rate status: limit=${rateLimitAtStart.limit}, used=${rateLimitAtStart.used}, remaining=${rateLimitAtStart.remaining}`);
@@ -107410,6 +107474,11 @@ async function _run() {
     catch (error) {
         core_error(error);
         setFailed(error.message);
+    }
+    finally {
+        if (issueProcessor) {
+            await writeJobSummary(issueProcessor);
+        }
     }
 }
 function _getAndValidateArgs() {

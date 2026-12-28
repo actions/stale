@@ -74,6 +74,14 @@ export class IssuesProcessor {
   readonly removedLabelIssues: Issue[] = [];
   readonly addedLabelIssues: Issue[] = [];
   readonly addedCloseCommentIssues: Issue[] = [];
+  readonly operationResults = {
+    markedStale: new Set<Issue>(),
+    closed: new Set<Issue>(),
+    addedLabels: new Set<Issue>(),
+    removedLabels: new Set<Issue>(),
+    addedComments: new Set<Issue>(),
+    deletedBranches: new Set<Issue>()
+  };
   readonly statistics: Statistics | undefined;
   private readonly _logger: Logger = new Logger();
   private readonly state: IState;
@@ -969,6 +977,7 @@ export class IssuesProcessor {
             body: staleMessage
           });
         }
+        this.operationResults.addedComments.add(issue);
       } catch (error) {
         issueLogger.error(`Error when creating a comment: ${error.message}`);
       }
@@ -987,6 +996,7 @@ export class IssuesProcessor {
           labels: [staleLabel]
         });
       }
+      this.operationResults.markedStale.add(issue);
     } catch (error) {
       issueLogger.error(`Error when adding a label: ${error.message}`);
     }
@@ -1017,6 +1027,7 @@ export class IssuesProcessor {
             body: closeMessage
           });
         }
+        this.operationResults.addedComments.add(issue);
       } catch (error) {
         issueLogger.error(`Error when creating a comment: ${error.message}`);
       }
@@ -1035,6 +1046,7 @@ export class IssuesProcessor {
             labels: [closeLabel]
           });
         }
+        this.operationResults.addedLabels.add(issue);
       } catch (error) {
         issueLogger.error(`Error when adding a label: ${error.message}`);
       }
@@ -1054,6 +1066,7 @@ export class IssuesProcessor {
             'completed' | 'reopened' | 'not_planned' | null | undefined
         });
       }
+      this.operationResults.closed.add(issue);
     } catch (error) {
       issueLogger.error(`Error when updating this $$type: ${error.message}`);
     }
@@ -1101,6 +1114,7 @@ export class IssuesProcessor {
             ref: `heads/${branch}`
           });
         }
+        this.operationResults.deletedBranches.add(issue);
       } catch (error) {
         issueLogger.error(
           `Error when deleting the branch "${LoggerService.cyan(
@@ -1146,6 +1160,7 @@ export class IssuesProcessor {
           name: label
         });
       }
+      this.operationResults.removedLabels.add(issue);
 
       issueLogger.info(
         `${
@@ -1284,6 +1299,7 @@ export class IssuesProcessor {
           labels: labelsToAdd
         });
       }
+      this.operationResults.addedLabels.add(issue);
     } catch (error) {
       this._logger.error(
         `Error when adding labels after updated from stale: ${error.message}`
